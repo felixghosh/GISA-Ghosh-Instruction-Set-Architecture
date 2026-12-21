@@ -1,0 +1,2 @@
+docs:
+	asciidoctor gisa.adoc

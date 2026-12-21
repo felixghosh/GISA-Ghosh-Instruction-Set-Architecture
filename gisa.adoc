@@ -1,0 +1,9 @@
+= GISA - Ghosh Instruction Set Architecture
+:author: Felix Ghosh
+:toc:
+:sectnums:
+
+== Architecture State
+
+== Instructions
+
