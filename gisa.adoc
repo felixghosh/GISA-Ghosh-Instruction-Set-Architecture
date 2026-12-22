@@ -60,7 +60,9 @@ PC = PC + 2
 |===
 | Instruction | Operands | Description
 
-| inc    | rx,        | rx = rx + 1
-| dec    | rx,        | rx = rx - 1
+| inc    | rx         | rx = rx + 1
+| dec    | rx         | rx = rx - 1
 | mov    | rx, ix     | rx = ix
+| push   | rx         | [(sp = sp-2)] = rx
+| pop    | rx         | rx = [sp]; sp += 2
 |===
