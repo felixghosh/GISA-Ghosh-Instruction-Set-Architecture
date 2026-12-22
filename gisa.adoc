@@ -10,6 +10,45 @@ GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, 
 == Architecture State
 
 == Instructions
+=== Instruction Operands
+All instructions operands are specified as either of the following:
+
+****
+* *rn* - register _n_, where _n_ can range from 0-15
+* *in* - immediate _n_. The size of the immediate dependes on the encoding format of the instruction.
+****
+
+=== Instruction Encoding Formats
+[cols="1,^1,^1,^1,^1", options="header"]
+|===
+| Format | Bits 15..12 | Bits 11..8 | Bits 7..4 | Bits 3..0
+
+| *A-type*
+| `opcode` (4)
+| `rx` (4)
+| `ry` (4)
+| `rz` (4)
+
+| *B-type*
+| `opcode` (4)
+| `rx` (4)
+| `ry` (4)
+| `ix` (4)
+
+| *C-type*
+| `opcode` (4)
+| `rx` (4)
+2+^| `ix` (8)
+
+| *D-type*
+| `opcode` (4)
+| `rx` (4)
+2+^| _unused_ (8)
+
+| *E-type*
+| `opcode` (4)
+3+^| _unused_ (12)
+|===
 === Base Instructions
 .Base Instruction Table - natively supported by the cpu.
 [%header,cols="1,2,3,3"]
@@ -17,27 +56,27 @@ GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, 
 | OPCODE | Instruction | Operands | Description
 
 4+h| Arithmetic
-| 0 | add    | rx, ry, rz | rx = ry + rz
-| 1 | addi   | rx, ry, ix | rx = ry + ix
-| 2 | sub    | rx, ry, rz | rx = ry - rz
+| `0` | `add`    | `rx, ry, rz` | rx = ry + rz
+| `1` | `addi`   | `rx, ry, ix` | rx = ry + ix
+| `2` | `sub`    | `rx, ry, rz` | rx = ry - rz
 4+h| Logical
-| 3 | and    | rx, ry, rz | rx = ry & rz
-| 4 | or     | rx, ry, rz | rx = ry \| rz
-| 5 | lsft   | rx, ix     | rx = rx << ix
+| `3` | `and`    | `rx, ry, rz` | rx = ry & rz
+| `4` | `or`     | `rx, ry, rz` | rx = ry \| rz
+| `5` | `lsft`   | `rx, ix`     | rx = rx << ix
 4+h| Memory
-| 6 | read   | rx, ry, ix | rx = [ry + ix]
-| 7 | write  | rx, ry, ix | [ry + ix] = rx
-| 8 | movl   | rx, ix     | rx = {8{ix[7]} : ix}
-| 9 | muvu   | rx, ix     | rx[15:8] = ix
+| `6` | `read`   | `rx, ry, ix` | rx = [ry + ix]
+| `7` | `write`  | `rx, ry, ix` | [ry + ix] = rx
+| `8` | `movl`   | `rx, ix`     | rx = {8{ix[7]} : ix}
+| `9` | `muvu`   | `rx, ix`     | rx[15:8] = ix
 4+h| Control Flow
-| A | jmp    | rx, ix     | pc = rx + ix
-| B | jmpz   | rx, ix     | pc = r0 == 0 ? rx + ix : pc
-| C | jmpnz  | rx, ix     | pc = r0 != 0 ? rx + ix : pc
+| `A` | `jmp`    | `rx, ix`     | pc = rx + ix
+| `B` | `jmpz`   | `rx, ix`     | pc = r0 == 0 ? rx + ix : pc
+| `C` | `jmpnz`  | `rx, ix`     | pc = r0 != 0 ? rx + ix : pc
 4+h| IO
-| D | output | rx         | print char in rx to stdout
-| E | input  | rx         | store char from stdin in rx
+| `D` | `output` | `rx`         | print char in rx to stdout
+| `E` | `input`  | `rx`         | store char from stdin in rx
 4+h| Special
-| F | halt   |            | program termination
+| `F` | `halt`   |              | program termination
 |===
 
 ==== add
@@ -60,9 +99,9 @@ PC = PC + 2
 |===
 | Instruction | Operands | Description
 
-| inc    | rx         | rx = rx + 1
-| dec    | rx         | rx = rx - 1
-| mov    | rx, ix     | rx = ix
-| push   | rx         | [(sp = sp-2)] = rx
-| pop    | rx         | rx = [sp]; sp += 2
+| `inc`    | `rx`         | rx = rx + 1
+| `dec`    | `rx`         | rx = rx - 1
+| `mov`    | `rx, ix`     | rx = ix
+| `push`   | `rx`         | [(sp = sp-2)] = rx
+| `pop`    | `rx`         | rx = [sp]; sp += 2
 |===
