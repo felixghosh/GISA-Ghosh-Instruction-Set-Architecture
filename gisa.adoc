@@ -5,7 +5,7 @@
 :sectnums:
 
 == Introduction
-GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, that was created as the base for the GSS (Ghosh Software Suite) project.
+GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, that was created as the base for the Ghosh Computational Project (GCP).
 
 == Architecture State
 
