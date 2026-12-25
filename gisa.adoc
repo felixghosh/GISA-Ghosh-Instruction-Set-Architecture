@@ -7,11 +7,37 @@
 == Introduction
 GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, that was created as the base for the Ghosh Computational Project (GCP).
 
-== Architecture State
 TODO!
 16 registers, 16-bit (15 general purpose, 1 sp)
 PC separate and not encodeable for now
 16-bit byte addressable memory, 64KiB, (endianness undefined for now?)
+
+== Architecture State
+=== Registers
+.Register Table.
+[%header, cols="1,2"]
+|===
+| Register index | Description
+| `0` | Zero register. Will always be set to zero, and writes to this register will result in a compilation error.
+| `1` | General purpose.
+| `2` | General purpose.
+| `3` | General purpose.
+| `4` | General purpose.
+| `5` | General purpose.
+| `6` | General purpose.
+| `7` | General purpose.
+| `8` | General purpose.
+| `9` | General purpose.
+| `A` | General purpose.
+| `B` | General purpose.
+| `C` | General purpose.
+| `D` | Address Register. Used by branch instructions.
+| `E` | Conditional Register. Used by branch instructions.
+| `F` | Stack Pointer. Readable but writes to the stackpointer will result in a compilation error.
+|===
+
+=== Memory
+
 
 
 == Instructions
@@ -54,8 +80,9 @@ All instructions operands are specified as either of the following:
 | `opcode` (4)
 3+^| _unused_ (12)
 |===
+
 === Base Instructions
-.Base Instruction Table - natively supported by the CPU.
+.Base Instruction Table: natively supported by the CPU.
 [%header,cols="1,1,2,3,1"]
 |===
 | OPCODE | Instruction | Operands | Description | Encoding Format
@@ -99,7 +126,7 @@ PC = PC + 2
 ----
 
 === Extended Instructions
-.Extended Instruction Table - pseudo instructions composed out of base instructions by the assembler.
+.Extended Instruction Table: pseudo instructions composed out of base instructions by the assembler.
 [%header,cols="2,3,3"]
 |===
 | Instruction | Operands | Description
