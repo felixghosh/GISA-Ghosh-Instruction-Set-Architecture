@@ -102,8 +102,8 @@ All instructions operands are specified as either of the following:
 | `8` | `movl`   | `rx ix`    | rx = {8{ix[7]} : ix}        | *C*-Type
 | `9` | `muvu`   | `rx ix`    | rx[15:8] = ix               | *C*-Type
 5+h| Control Flow
-| `A` | `jmpz`   | `rx`       | pc = rx == 0 ? r14 : pc     | *D*-Type
-| `B` | `jmpnz`  | `rx`       | pc = rx != 0 ? r14 : pc     | *D*-Type
+| `A` | `jmpz`   | `rx`       | pc = rx == 0 ? r14 : pc + 2 | *D*-Type
+| `B` | `jmpnz`  | `rx`       | pc = rx != 0 ? r14 : pc + 2 | *D*-Type
 5+h| IO
 | `C` | `output` | `rx`       | print char in rx to stdout  | *D*-Type
 | `D` | `input`  | `rx`       | store char from stdin in rx | *D*-Type
