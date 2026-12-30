@@ -127,6 +127,46 @@ rx = (ry + rz) % 2^16
 PC = PC + 2
 ----
 
+
+==== movl
+Stores an 8 bit immediate in the 8 least significant bits of rx. 
+
+WARNING: The register will be *#sign extended*#, meaning that *the most significant bit* of the immediate will be *replicated 8 times* to fill the upper 8 most significant bits of the target register.
+In practise, this means that if you use an immediate that is #larger than 127#, the upper 8 bits of the register will be filled with ones (since any number between 128-255 has the 8th bit set).
+So if you *do in fact want to explicitly load an unsigned immediate smaller between 255-128*, you will need to follow this instruction with a `movu rx 0`, to zero out the upper bits again.
+----
+movl r0 255  // r0 does not become 0x00FF, it becomes 0xFFFF (sign-extended!)
+movu r0 0    // If you want 0x00FF, you must zero out the upper 8 bits
+----
+
+.Syntax
+----
+movl rx ix
+----
+
+.Effects on State
+----
+rx = {8{ix[7]} : ix}
+PC = PC + 2
+----
+
+==== movu
+Stores an 8 bit immediate in the 8 most significant bits of rx. The 8 least significant bits are unchanged.
+
+
+.Syntax
+----
+movl rx ix
+----
+
+.Effects on State
+----
+rx = {ix : rx[7:0]}
+PC = PC + 2
+----
+
+
+
 === Extended Instructions
 .Extended Instruction Table: pseudo instructions composed out of base instructions by the assembler.
 [%header,cols="2,3,3"]
