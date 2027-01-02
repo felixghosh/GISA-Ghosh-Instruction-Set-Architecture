@@ -97,8 +97,8 @@ All instructions operands are specified as either of the following:
 | `4` | `or`     | `rx ry rz` | rx = ry \| rz               | *A*-Type
 | `5` | `lsft`   | `rx ix`     | rx = rx << ix              | *C*-Type
 5+h| Memory
-| `6` | `read`   | `rx ry ix` | rx = [ry + ix]              | *B*-Type
-| `7` | `write`  | `rx ry ix` | [ry + ix] = rx              | *B*-Type
+| `6` | `read`   | `rx ry ix` | rx = memory[ry + ix]        | *B*-Type
+| `7` | `write`  | `rx ry ix` | memory[ry + ix] = rx        | *B*-Type
 | `8` | `movl`   | `rx ix`    | rx = {8{ix[7]} : ix}        | *C*-Type
 | `9` | `muvu`   | `rx ix`    | rx[15:8] = ix               | *C*-Type
 5+h| Control Flow
@@ -114,7 +114,7 @@ All instructions operands are specified as either of the following:
 NOTE: The jmp instructions could use the unused 8 bits as a second *op2* field to merge and include more comparisons like ge le and such.
 
 ==== add
-Stores the sum of two source registers into a destination register.
+Stores the sum of two source registers `ry, rz` into the destination register `rx`.
 
 .Syntax
 ----
@@ -127,16 +127,117 @@ rx = (ry + rz) % 2^16
 PC = PC + 2
 ----
 
+==== addi
+Stores the sum of the source register `ry` and 4-bit unsigned immediate value `ix` into the destination register `rx`.
+
+.Syntax
+----
+add rx ry ix
+----
+
+.Effects on State
+----
+rx = (ry + ix) % 2^16
+PC = PC + 2
+----
+
+==== sub
+Stores the difference of the two source registers `ry, rz` into the destination register `rx`.
+
+.Syntax
+----
+add rx ry rz
+----
+
+.Effects on State
+----
+rx = (ry - rz) % 2^16
+PC = PC + 2
+----
+
+==== and
+Performs the logical AND operation on the two source registers `ry, rz` and stores the results in the destination register `rx`.
+
+.Syntax
+----
+and rx ry rz
+----
+
+.Effects on State
+----
+rx = (ry & rz)
+PC = PC + 2
+----
+
+==== or
+Performs the logical OR operation on the two source registers `ry, rz` and stores the results in the destination register `rx`.
+
+.Syntax
+----
+or rx ry rz
+----
+
+.Effects on State
+----
+rx = (ry | rz)
+PC = PC + 2
+----
+
+==== lsft
+Applies a logical left shift to the source register `rx`, 'n' times, where 'n' is the value of the 8-bit unsigned immediate value `ix`.
+
+.Syntax
+----
+lsft rx ix
+----
+
+.Effects on State
+----
+rx = rx << ix
+PC = PC + 2
+----
+
+==== read
+Reads the contents of the main memory at the address computed by the sum of the contents of the register `ry` and the 4-bit unsigned immediate value 'ix', and stores the resulting 16-bit data word in the destination register `rx`.
+
+.Syntax
+----
+read rx ry ix
+----
+
+.Effects on State
+----
+rx = memory[ry + ix]
+PC = PC + 2
+----
+
+==== write
+Writes the contents of the source register `rx` to the main memory at the address computed by the sum of the contents of the register `ry` and the 4-bit unsigned immediate value 'ix'.
+
+.Syntax
+----
+write rx ry ix
+----
+
+.Effects on State
+----
+memory[ry + ix] = rx
+PC = PC + 2
+----
 
 ==== movl
-Stores an 8 bit immediate in the 8 least significant bits of rx. 
+Stores the 8-bit signed immediate value `ix` in the 8 least significant bits of rx. 
 
 WARNING: The register will be *#sign extended*#, meaning that *the most significant bit* of the immediate will be *replicated 8 times* to fill the upper 8 most significant bits of the target register.
 In practise, this means that if you use an immediate that is #larger than 127#, the upper 8 bits of the register will be filled with ones (since any number between 128-255 has the 8th bit set).
 So if you *do in fact want to explicitly load an unsigned immediate smaller between 255-128*, you will need to follow this instruction with a `movu rx 0`, to zero out the upper bits again.
+A consequence of this is that if you use this instruction paired with a label, `movl :loop`, then the resolved address of the label might be larger than 127, in which case the label address is not represenatable as a signed 8 bit number. The Assembler should catch this issue and generate an *error*. It is instead recommended to always use the extended `mov` instruction when jumping to labels, since it will generate an additional movu when necessary,
 ----
 movl r0 255  // r0 does not become 0x00FF, it becomes 0xFFFF (sign-extended!)
 movu r0 0    // If you want 0x00FF, you must zero out the upper 8 bits
+
+movl :label // Will generate an assembler error if the label addr is larger than 127
+mov  :label // Assembler guarantees the label addr is loaded correctly by generating an extra movu if necessary
 ----
 
 .Syntax
@@ -151,12 +252,11 @@ PC = PC + 2
 ----
 
 ==== movu
-Stores an 8 bit immediate in the 8 most significant bits of rx. The 8 least significant bits are unchanged.
-
+Stores the 8-bit unsigned immediate value `ix` in the 8 most significant bits of `rx`. The 8 least significant bits of the register are unchanged.
 
 .Syntax
 ----
-movl rx ix
+movu rx ix
 ----
 
 .Effects on State
@@ -164,6 +264,67 @@ movl rx ix
 rx = {ix : rx[7:0]}
 PC = PC + 2
 ----
+
+==== jmpz
+Performs a conditinal jump based on the contents of the source register `rx`. If the 16-bit data word in said register is equal to *0*, the the program counter will be set to the address stored in the address register `r14`. If the value is not equal to *0*, the the program counter will advance to the next instruction as usual.
+
+.Syntax
+----
+jmpz rx
+----
+
+.Effects on State
+----
+PC = rx == 0 ? r14 : PC + 2
+----
+
+==== jmpnz
+Performs a conditinal jump based on the contents of the source register `rx`. If the 16-bit data word in said register is not equal to *0*, the the program counter will be set to the address stored in the address register `r14`. If the value is equal to *0*, the the program counter will advance to the next instruction as usual.
+
+.Syntax
+----
+jmpnz rx
+----
+
+.Effects on State
+----
+PC = rx != 0 ? r14 : PC + 2
+----
+
+==== output
+The contents of the source register `rx` will be written to the standard output.
+
+.Syntax
+----
+output rx
+----
+
+.Effects on State
+----
+PC = PC + 2
+----
+
+==== input
+A character is read from the standard input and stored in the destination register `rx`.
+
+.Syntax
+----
+input rx
+----
+
+.Effects on State
+----
+PC = PC + 2
+----
+
+==== halt
+The program is terminated.
+
+.Syntax
+----
+halt
+----
+
 
 
 
