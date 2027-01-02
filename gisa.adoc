@@ -228,7 +228,7 @@ PC = PC + 2
 ==== movl
 Stores the 8-bit signed immediate value `ix` in the 8 least significant bits of rx. 
 
-WARNING: The register will be *#sign extended*#, meaning that *the most significant bit* of the immediate will be *replicated 8 times* to fill the upper 8 most significant bits of the target register.
+WARNING: The register will be #*sign extended*#, meaning that *the most significant bit* of the immediate will be *replicated 8 times* to fill the upper 8 most significant bits of the target register.
 In practice, this means that if you use an immediate that is #larger than 127#, the upper 8 bits of the register will be filled with ones (since any number between 128-255 has the 8th bit set).
 So if you *do in fact want to explicitly load an unsigned immediate smaller between 255-128*, you will need to follow this instruction with a `movu rx 0`, to zero out the upper bits again.
 A consequence of this is that if you use this instruction paired with a label, `movl :loop`, then the resolved address of the label might be larger than 127, in which case the label address is not representable as a signed 8 bit number. The Assembler should catch this issue and generate an *error*. It is instead recommended to always use the extended `mov` instruction when jumping to labels, since it will generate an additional movu when necessary,
@@ -236,8 +236,8 @@ A consequence of this is that if you use this instruction paired with a label, `
 movl r1 255  // r1 does not become 0x00FF, it becomes 0xFFFF (sign-extended!)
 movu r1 0    // If you want 0x00FF, you must zero out the upper 8 bits
 
-movl :label // Will generate an assembler error if the label addr is larger than 127
-mov  :label // Assembler guarantees the label addr is loaded correctly by generating an extra movu if necessary
+movl r1 :label // Will generate an assembler error if the label addr is larger than 127
+mov  r1 :label // Assembler guarantees the label addr is loaded correctly by generating an extra movu if necessary
 ----
 
 .Syntax
@@ -266,7 +266,7 @@ PC = PC + 2
 ----
 
 ==== jmpz
-Performs a conditional jump based on the contents of the source register `rx`. If the 16-bit data word in said register is equal to *0*, the the program counter will be set to the address stored in the address register `r14`. If the value is not equal to *0*, the the program counter will advance to the next instruction as usual.
+Performs a conditional jump based on the contents of the source register `rx`. If the 16-bit data word in said register is equal to *0*, the program counter will be set to the address stored in the address register `r14`. If the value is not equal to *0*, the the program counter will advance to the next instruction as usual.
 
 .Syntax
 ----
@@ -279,7 +279,7 @@ PC = rx == 0 ? r14 : PC + 2
 ----
 
 ==== jmpnz
-Performs a conditional jump based on the contents of the source register `rx`. If the 16-bit data word in said register is not equal to *0*, the the program counter will be set to the address stored in the address register `r14`. If the value is equal to *0*, the the program counter will advance to the next instruction as usual.
+Performs a conditional jump based on the contents of the source register `rx`. If the 16-bit data word in said register is not equal to *0*, the program counter will be set to the address stored in the address register `r14`. If the value is equal to *0*, the the program counter will advance to the next instruction as usual.
 
 .Syntax
 ----
@@ -339,5 +339,5 @@ halt
 | `mov`    | `rx ix`     | rx = ix
 | `push`   | `rx`        | [(sp = sp-2)] = rx
 | `pop`    | `rx`        | rx = [sp]; sp += 2
-|`jmp`     |             | pc = r14
+|`jmp`     |             | PC = r14
 |===
