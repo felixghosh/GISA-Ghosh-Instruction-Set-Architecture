@@ -8,13 +8,16 @@
 == Introduction
 GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, that was created as the base for the Ghosh Computational Project (GCP).
 
-TODO!
-16 registers, 16-bit (15 general purpose, 1 sp)
-PC separate and not encodeable for now
-16-bit byte addressable memory, 64KiB, (endianness undefined for now?)
-
 == Architecture State
-=== Registers
+=== State Information
+The architecture defines the following state which the machine will maintain:
+
+* 64KiB of byte addressable memory, (little endian).
+* A single 16-bit *Program Counter* register (`PC`). This register can not be used as an operand for any instruction.
+* Sixteen 16-bit registers. These are detailed in the following section below.
+
+=== Register Layout
+
 .Register Table.
 [%header, cols="1,2"]
 |===
@@ -37,7 +40,7 @@ PC separate and not encodeable for now
 | `15` | Stack Pointer.
 |===
 
-=== Memory
+=== Memory Layout
 
 
 
