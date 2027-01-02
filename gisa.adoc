@@ -9,6 +9,7 @@
 GISA (Ghosh Instruction Set Architecture) is a 16-bit educational architecture, that was created as the base for the Ghosh Computational Project (GCP).
 
 == Architecture State
+image::architecture_state.svg[Architecture diagram,900]
 === State Information
 The architecture defines the following state which the machine will maintain:
 
@@ -236,7 +237,7 @@ In practice, this means that if you use an immediate that is #larger than 127#, 
 So if you *do in fact want to explicitly load an unsigned immediate smaller between 255-128*, you will need to follow this instruction with a `movu rx 0`, to zero out the upper bits again.
 A consequence of this is that if you use this instruction paired with a label, `movl :loop`, then the resolved address of the label might be larger than 127, in which case the label address is not representable as a signed 8 bit number. The Assembler should catch this issue and generate an *error*. It is instead recommended to always use the extended `mov` instruction when jumping to labels, since it will generate an additional movu when necessary,
 ----
-movl r1 255  // r1 does not become 0x00FF, it becomes 0xFFFF (sign-extended!)
+movl r1 -1   // (-1 is equivalent to 0xFF). r1 does not become 0x00FF, it becomes 0xFFFF (sign-extended!)
 movu r1 0    // If you want 0x00FF, you must zero out the upper 8 bits
 
 movl r1 :label // Will generate an assembler error if the label addr is larger than 127
